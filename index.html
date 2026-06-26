@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="Atomic Structure &amp; Periodic Table Explorer — แอปเรียนเคมีโครงสร้างอะตอมและตารางธาตุ สำหรับนักเรียน ม.ปลาย เตรียมสอบ A-Level" />
+<meta name="theme-color" content="#0b0e1a" />
+<title>⚛️ Atomic Explorer | โครงสร้างอะตอม &amp; ตารางธาตุ</title>
+
+<!-- PWA manifest -->
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚛️%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+
+<!-- ============== ANIMATED BACKGROUND ============== -->
+<div class="bg-field" aria-hidden="true">
+  <canvas id="particleCanvas"></canvas>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+  <div class="bg-glow glow-3"></div>
+</div>
+
+<!-- ============== MOBILE TOP BAR ============== -->
+<header class="mobile-bar">
+  <button class="icon-btn" id="menuToggle" aria-label="เปิดเมนู">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <div class="mobile-logo"><span class="logo-orb"></span> Atomic Explorer</div>
+  <button class="icon-btn" id="themeToggleMobile" aria-label="สลับธีม">🌙</button>
+</header>
+
+<!-- ============== SIDEBAR NAVIGATION ============== -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-orb"></span>
+    <div class="logo-text">
+      <strong>Atomic Explorer</strong>
+      <small>เคมี ม.ปลาย · A-Level</small>
+    </div>
+  </div>
+
+  <div class="sidebar-scroll">
+    <ul class="nav-links" id="navLinks">
+      <li><button class="nav-link active" data-view="home"><span class="nav-ico">🏠</span>หน้าหลัก</button></li>
+      <li><button class="nav-link" data-view="atom"><span class="nav-ico">⚛️</span>โครงสร้างอะตอม</button></li>
+      <li><button class="nav-link" data-view="isotope"><span class="nav-ico">🔬</span>ไอโซโทป</button></li>
+      <li><button class="nav-link" data-view="econfig"><span class="nav-ico">🧩</span>การจัดอิเล็กตรอน</button></li>
+      <li><button class="nav-link" data-view="quantum"><span class="nav-ico">🌀</span>เลขควอนตัม</button></li>
+      <li><button class="nav-link" data-view="periodic"><span class="nav-ico">🗺️</span>ตารางธาตุ</button></li>
+      <li><button class="nav-link" data-view="trends"><span class="nav-ico">📈</span>แนวโน้มธาตุ</button></li>
+      <li><button class="nav-link" data-view="ionic"><span class="nav-ico">⚡</span>การเกิดไอออน</button></li>
+      <li><button class="nav-link" data-view="games"><span class="nav-ico">🎮</span>มินิเกม</button></li>
+      <li><button class="nav-link" data-view="quiz"><span class="nav-ico">📝</span>แบบทดสอบ</button></li>
+      <li><button class="nav-link" data-view="analytics"><span class="nav-ico">📊</span>สถิติการเรียน</button></li>
+      <li><button class="nav-link" data-view="teacher"><span class="nav-ico">🧑‍🏫</span>โหมดครู</button></li>
+      <li><button class="nav-link" data-view="about"><span class="nav-ico">ℹ️</span>วิธีใช้ / Deploy</button></li>
+    </ul>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="xp-mini">
+      <div class="xp-mini-row"><span>⭐ Lv.<span id="sbLevel">1</span></span><span id="sbXpText">0/100 XP</span></div>
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="sbXpBar"></div></div>
+    </div>
+    <div class="sidebar-toggles">
+      <button class="icon-btn" id="themeToggle" title="สลับธีมมืด/สว่าง">🌙</button>
+      <button class="icon-btn" id="soundToggle" title="เปิด/ปิดเสียง">🔊</button>
+      <button class="icon-btn" id="fontInc" title="ขยายตัวอักษร">A+</button>
+      <button class="icon-btn" id="fontDec" title="ลดตัวอักษร">A−</button>
+    </div>
+  </div>
+</nav>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============== MAIN CONTENT ============== -->
+<main class="main-content" id="mainContent">
+
+  <!-- ================= HOME VIEW ================= -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="hero-nucleus"></div>
+        <div class="hero-shell shell-1"><div class="hero-e"></div></div>
+        <div class="hero-shell shell-2"><div class="hero-e"></div><div class="hero-e e2"></div></div>
+        <div class="hero-shell shell-3"><div class="hero-e"></div><div class="hero-e e2"></div><div class="hero-e e3"></div></div>
+      </div>
+      <div class="hero-text">
+        <p class="hero-eyebrow">A-LEVEL CHEMISTRY · โครงสร้างอะตอม &amp; ตารางธาตุ</p>
+        <h1>สำรวจโลก<span class="grad-text">อะตอม</span><br/>และตารางธาตุ</h1>
+        <p class="hero-sub">เรียนรู้โครงสร้างอะตอม ไอโซโทป การจัดเรียงอิเล็กตรอน เลขควอนตัม และตารางธาตุ ผ่านการทดลองเสมือนแบบอินเทอร์แอกทิฟ พร้อมแบบทดสอบและมินิเกมที่ออกแบบมาสำหรับการสอบเข้ามหาวิทยาลัย</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-goto="atom">เริ่มเรียนเลย →</button>
+          <button class="btn btn-ghost" data-goto="periodic">ดูตารางธาตุ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card stat-card">
+        <div class="stat-ico">📚</div>
+        <div class="stat-num" id="statModules">0/8</div>
+        <div class="stat-label">โมดูลที่เรียนแล้ว</div>
+        <div class="track"><div class="track-fill" id="statModulesBar"></div></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">🎯</div>
+        <div class="stat-num" id="statQuizAvg">0%</div>
+        <div class="stat-label">คะแนนเฉลี่ยแบบทดสอบ</div>
+        <div class="track"><div class="track-fill" id="statQuizBar"></div></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">🔥</div>
+        <div class="stat-num" id="statStreak">0</div>
+        <div class="stat-label">วันต่อเนื่อง (Study Streak)</div>
+        <div class="track"><div class="track-fill" id="statStreakBar"></div></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-ico">🏅</div>
+        <div class="stat-num" id="statBadges">0/10</div>
+        <div class="stat-label">เหรียญรางวัล</div>
+        <div class="track"><div class="track-fill" id="statBadgesBar"></div></div>
+      </div>
+    </div>
+
+    <div class="home-row">
+      <div class="card module-list-card">
+        <h3 class="card-title">โมดูลการเรียนรู้</h3>
+        <div class="module-list" id="moduleList"></div>
+      </div>
+      <div class="card badges-card">
+        <h3 class="card-title">เหรียญรางวัลของฉัน</h3>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </div>
+
+    <div class="card faq-banner">
+      <span class="faq-tag">📌 มักออกสอบ A-Level</span>
+      <p>โครงสร้างอะตอม การจัดเรียงอิเล็กตรอนตามกฎ Aufbau/Pauli/Hund และแนวโน้มสมบัติตามตารางธาตุ เป็นหัวข้อที่ออกสอบบ่อยที่สุดในข้อสอบเคมี A-Level และ TGAT/TPAT — ฝึกให้ครบทุกโมดูลด้านซ้ายเพื่อเตรียมพร้อมเต็มที่!</p>
+    </div>
+  </section>
+
+  <!-- ================= ATOMIC STRUCTURE VIEW ================= -->
+  <section class="view" id="view-atom">
+    <h2 class="view-title">⚛️ โครงสร้างอะตอม</h2>
+    <p class="view-desc">เลือกธาตุ แล้วสำรวจโปรตอน นิวตรอน และอิเล็กตรอนแบบเรียลไทม์ ลองเพิ่ม/ลดอิเล็กตรอนเพื่อสร้างไอออนดูสิ!</p>
+
+    <div class="card atom-controls">
+      <label for="atomSelect">เลือกธาตุ</label>
+      <select id="atomSelect" class="select-input"></select>
+      <div class="atom-charge-controls">
+        <button class="btn btn-sm" id="atomAddE">+ เพิ่ม e⁻</button>
+        <button class="btn btn-sm" id="atomRemoveE">− ลด e⁻</button>
+        <button class="btn btn-sm btn-reset" id="atomReset">↺ รีเซ็ต</button>
+      </div>
+    </div>
+
+    <div class="atom-grid">
+      <div class="card atom-visual-card">
+        <svg id="atomSvg" viewBox="0 0 400 400" class="atom-svg"></svg>
+        <div class="atom-charge-badge" id="atomChargeBadge">0</div>
+      </div>
+      <div class="card atom-info-card">
+        <div class="atom-info-row"><span>สัญลักษณ์</span><strong id="infoSymbol">—</strong></div>
+        <div class="atom-info-row"><span>ชื่อธาตุ</span><strong id="infoName">—</strong></div>
+        <div class="atom-info-row"><span>เลขอะตอม (Z)</span><strong id="infoZ">—</strong></div>
+        <div class="atom-info-row"><span>เลขมวล (A)</span><strong id="infoMass">—</strong></div>
+        <div class="atom-info-row"><span>โปรตอน</span><strong id="infoProtons">—</strong></div>
+        <div class="atom-info-row"><span>นิวตรอน</span><strong id="infoNeutrons">—</strong></div>
+        <div class="atom-info-row"><span>อิเล็กตรอน</span><strong id="infoElectrons">—</strong></div>
+        <div class="atom-info-row"><span>ประจุไอออน</span><strong id="infoCharge">0</strong></div>
+        <div class="atom-info-row config-row"><span>การจัดเรียงอิเล็กตรอน</span><strong id="infoConfig">—</strong></div>
+      </div>
+    </div>
+
+    <h3 class="sub-title">🕰️ ไทม์ไลน์แบบจำลองอะตอม</h3>
+    <div class="timeline-row" id="atomTimeline"></div>
+  </section>
+
+  <!-- ================= ISOTOPE VIEW ================= -->
+  <section class="view" id="view-isotope">
+    <h2 class="view-title">🔬 ตัวจำลองไอโซโทป</h2>
+    <p class="view-desc">ปรับจำนวนโปรตอนและนิวตรอน ระบบจะบอกว่าอะตอมคู่ใดเป็นไอโซโทป ไอโซบาร์ หรือไอโซโทน โดยอัตโนมัติ</p>
+
+    <div class="card isotope-card">
+      <div class="isotope-controls">
+        <div class="slider-group">
+          <label>โปรตอน (p⁺): <strong id="isoProtonVal">11</strong></label>
+          <input type="range" id="isoProtonSlider" min="1" max="92" value="11" />
+        </div>
+        <div class="slider-group">
+          <label>นิวตรอน (n⁰): <strong id="isoNeutronVal">12</strong></label>
+          <input type="range" id="isoNeutronSlider" min="0" max="146" value="12" />
+        </div>
+      </div>
+      <div class="nuclear-notation" id="isoNotation"></div>
+      <div class="isotope-result-grid">
+        <div class="iso-result-box"><span>เลขมวล (A)</span><strong id="isoMassNum">—</strong></div>
+        <div class="iso-result-box"><span>ธาตุ</span><strong id="isoElementName">—</strong></div>
+        <div class="iso-result-box"><span>ชนิด</span><strong id="isoType">—</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">⚖️ เปรียบเทียบกับไอโซโทปอ้างอิง</h3>
+      <p class="iso-explain">เปรียบเทียบอะตอมปัจจุบันกับตัวอย่างคลาสสิก: <strong>Na-23</strong> (11p, 12n) — หากค่า p เท่ากันแต่ n ต่างกัน = <em>ไอโซโทป</em>, หากค่า A เท่ากัน = <em>ไอโซบาร์</em>, หากค่า n เท่ากัน = <em>ไอโซโทน</em></p>
+      <div class="iso-compare-row" id="isoCompareRow"></div>
+    </div>
+  </section>
+
+  <!-- ================= ELECTRON CONFIG BUILDER ================= -->
+  <section class="view" id="view-econfig">
+    <h2 class="view-title">🧩 ตัวสร้างการจัดเรียงอิเล็กตรอน</h2>
+    <p class="view-desc">ลากอิเล็กตรอนลงออร์บิทัลตามกฎ Aufbau, Pauli Exclusion และ Hund's Rule ระบบจะตรวจสอบความถูกต้องให้ทันที</p>
+
+    <div class="card econfig-controls">
+      <label for="econfigSelect">เลือกธาตุ</label>
+      <select id="econfigSelect" class="select-input"></select>
+      <button class="btn btn-sm" id="econfigAutoFill">เติมอัตโนมัติ (Aufbau)</button>
+      <button class="btn btn-sm btn-reset" id="econfigReset">↺ ล้างทั้งหมด</button>
+    </div>
+
+    <div class="rules-strip">
+      <div class="rule-chip"><strong>Aufbau:</strong> เติมจากระดับพลังงานต่ำไปสูง</div>
+      <div class="rule-chip"><strong>Pauli:</strong> 1 ออร์บิทัลมีอิเล็กตรอนได้ไม่เกิน 2 ตัว (สปินตรงข้าม)</div>
+      <div class="rule-chip"><strong>Hund:</strong> เติมอิเล็กตรอนเดี่ยวให้ครบทุกออร์บิทัลก่อนจับคู่</div>
+    </div>
+
+    <div class="card orbital-board" id="orbitalBoard"></div>
+
+    <div class="card econfig-result">
+      <div class="atom-info-row"><span>การจัดเรียงแบบเต็ม</span><strong id="econfigFull">—</strong></div>
+      <div class="atom-info-row"><span>สัญกรณ์แก๊สมีขั้ว (Noble Gas Notation)</span><strong id="econfigNoble">—</strong></div>
+      <div class="atom-info-row"><span>จำนวนอิเล็กตรอนที่เติมแล้ว</span><strong id="econfigCount">0 / 0</strong></div>
+      <div class="validation-msg" id="econfigValidation"></div>
+    </div>
+  </section>
+
+  <!-- ================= QUANTUM NUMBERS PLAYGROUND ================= -->
+  <section class="view" id="view-quantum">
+    <h2 class="view-title">🌀 สนามเด็กเล่นเลขควอนตัม</h2>
+    <p class="view-desc">เลือกค่า n, l, mₗ, mₛ แล้วระบบจะตรวจสอบว่าชุดนี้เป็นไปได้ทางฟิสิกส์หรือไม่ พร้อมแสดงรูปร่างออร์บิทัล</p>
+
+    <div class="card quantum-card">
+      <div class="quantum-controls">
+        <div class="qnum-group">
+          <label>n (เลขควอนตัมหลัก)</label>
+          <select id="qN" class="select-input"></select>
+        </div>
+        <div class="qnum-group">
+          <label>l (เลขควอนตัมโมเมนตัมเชิงมุม)</label>
+          <select id="qL" class="select-input"></select>
+        </div>
+        <div class="qnum-group">
+          <label>mₗ (เลขควอนตัมแม่เหล็ก)</label>
+          <select id="qML" class="select-input"></select>
+        </div>
+        <div class="qnum-group">
+          <label>mₛ (เลขควอนตัมสปิน)</label>
+          <select id="qMS" class="select-input">
+            <option value="0.5">+½</option>
+            <option value="-0.5">−½</option>
+          </select>
+        </div>
+      </div>
+      <div class="quantum-verdict" id="quantumVerdict"></div>
+    </div>
+
+    <div class="quantum-visual-grid">
+      <div class="card">
+        <h3 class="card-title">รูปร่างออร์บิทัล</h3>
+        <svg id="orbitalShapeSvg" viewBox="0 0 300 300" class="orbital-shape-svg"></svg>
+      </div>
+      <div class="card">
+        <h3 class="card-title">ระดับพลังงาน</h3>
+        <svg id="energyLevelSvg" viewBox="0 0 300 300" class="energy-level-svg"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PERIODIC TABLE VIEW ================= -->
+  <section class="view" id="view-periodic">
+    <h2 class="view-title">🗺️ ตารางธาตุเชิงโต้ตอบ</h2>
+    <p class="view-desc">คลิกธาตุใดก็ได้เพื่อดูข้อมูลละเอียด ใช้ช่องค้นหาหรือตัวกรองเพื่อค้นหาธาตุที่ต้องการ</p>
+
+    <div class="card periodic-toolbar">
+      <input type="text" id="ptSearch" class="search-input" placeholder="🔍 ค้นหาธาตุ (ชื่อ/สัญลักษณ์/เลขอะตอม)..." />
+      <div class="pt-filters" id="ptFilters"></div>
+    </div>
+
+    <div class="legend-row" id="ptLegend"></div>
+
+    <div class="pt-scroll-wrap">
+      <div class="periodic-table" id="periodicTable"></div>
+    </div>
+  </section>
+
+  <!-- ================= TRENDS VIEW ================= -->
+  <section class="view" id="view-trends">
+    <h2 class="view-title">📈 แนวโน้มสมบัติของธาตุ</h2>
+    <p class="view-desc">เลือกสมบัติที่ต้องการดู และเลือกธาตุเพื่อเปรียบเทียบค่าแบบอนิเมชัน</p>
+
+    <div class="card trends-controls">
+      <div class="trend-tab-row" id="trendTabs">
+        <button class="trend-tab active" data-trend="atomicRadius">รัศมีอะตอม</button>
+        <button class="trend-tab" data-trend="ionizationEnergy">พลังงานไอออไนเซชัน</button>
+        <button class="trend-tab" data-trend="electronegativity">อิเล็กโทรเนกาติวิตี</button>
+      </div>
+      <select id="trendPeriodSelect" class="select-input"></select>
+    </div>
+
+    <div class="card">
+      <svg id="trendChartSvg" viewBox="0 0 800 400" class="trend-chart-svg"></svg>
+    </div>
+
+    <div class="card compare-card">
+      <h3 class="card-title">⚖️ เปรียบเทียบ 2 ธาตุ</h3>
+      <div class="compare-row">
+        <select id="compareA" class="select-input"></select>
+        <span class="vs-badge">VS</span>
+        <select id="compareB" class="select-input"></select>
+      </div>
+      <div class="compare-bars" id="compareBars"></div>
+    </div>
+  </section>
+
+  <!-- ================= IONIC FORMATION VIEW ================= -->
+  <section class="view" id="view-ionic">
+    <h2 class="view-title">⚡ ตัวจำลองการเกิดสารประกอบไอออนิก</h2>
+    <p class="view-desc">เลือกคู่ธาตุ แล้วลากอิเล็กตรอนจากโลหะไปยังอโลหะ เพื่อดูการเกิดไอออนและสารประกอบ</p>
+
+    <div class="card ionic-controls">
+      <select id="ionicPairSelect" class="select-input">
+        <option value="NaCl">Na + Cl → โซเดียมคลอไรด์</option>
+        <option value="MgO">Mg + O → แมกนีเซียมออกไซด์</option>
+        <option value="CaF2">Ca + F → แคลเซียมฟลูออไรด์</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="ionicReact">⚡ เริ่มปฏิกิริยา</button>
+      <button class="btn btn-sm btn-reset" id="ionicReset">↺ รีเซ็ต</button>
+    </div>
+
+    <div class="card ionic-stage">
+      <svg id="ionicSvg" viewBox="0 0 700 350" class="ionic-svg"></svg>
+    </div>
+
+    <div class="card ionic-result" id="ionicResult">
+      <p class="ionic-placeholder">กดปุ่ม "เริ่มปฏิกิริยา" เพื่อดูการถ่ายโอนอิเล็กตรอนแบบอนิเมชัน</p>
+    </div>
+  </section>
+
+  <!-- ================= MINI GAMES VIEW ================= -->
+  <section class="view" id="view-games">
+    <h2 class="view-title">🎮 มินิเกมเคมี</h2>
+    <p class="view-desc">เรียนรู้ผ่านการเล่น สะสม XP เหรียญทอง และปลดล็อกความสำเร็จ!</p>
+
+    <div class="game-select-grid" id="gameSelectGrid">
+      <button class="card game-tile" data-game="guess">
+        <span class="game-tile-ico">🔮</span><strong>ทายธาตุ</strong><small>ตอบคำถามจากคำใบ้</small>
+      </button>
+      <button class="card game-tile" data-game="speed">
+        <span class="game-tile-ico">⏱️</span><strong>ท้าความเร็วตารางธาตุ</strong><small>หาธาตุให้เร็วที่สุด</small>
+      </button>
+      <button class="card game-tile" data-game="race">
+        <span class="game-tile-ico">🏁</span><strong>แข่งจัดอิเล็กตรอน</strong><small>เติมออร์บิทัลก่อนเวลาหมด</small>
+      </button>
+      <button class="card game-tile" data-game="detective">
+        <span class="game-tile-ico">🕵️</span><strong>นักสืบไอโซโทป</strong><small>หาความสัมพันธ์ของอะตอม</small>
+      </button>
+    </div>
+
+    <div class="card game-stage" id="gameStage" hidden></div>
+  </section>
+
+  <!-- ================= QUIZ VIEW ================= -->
+  <section class="view" id="view-quiz">
+    <h2 class="view-title">📝 ระบบแบบทดสอบอัจฉริยะ</h2>
+    <p class="view-desc">สร้างแบบทดสอบสุ่มจากหัวข้อที่เลือก พร้อมเฉลยและคำอธิบายทันที</p>
+
+    <div class="card quiz-setup" id="quizSetup">
+      <h3 class="card-title">เลือกหัวข้อแบบทดสอบ</h3>
+      <div class="quiz-topic-grid" id="quizTopicGrid"></div>
+      <div class="quiz-count-row">
+        <label>จำนวนคำถาม: <strong id="quizCountVal">10</strong></label>
+        <input type="range" id="quizCount" min="5" max="20" step="5" value="10" />
+      </div>
+      <button class="btn btn-primary" id="quizStartBtn">เริ่มทำแบบทดสอบ</button>
+    </div>
+
+    <div class="card quiz-stage" id="quizStage" hidden></div>
+    <div class="card quiz-summary" id="quizSummary" hidden></div>
+  </section>
+
+  <!-- ================= ANALYTICS VIEW ================= -->
+  <section class="view" id="view-analytics">
+    <h2 class="view-title">📊 สถิติและความก้าวหน้าการเรียน</h2>
+    <p class="view-desc">ข้อมูลทั้งหมดเก็บไว้ในเครื่องของคุณ (Local Storage) ไม่ส่งออกไปที่ใด</p>
+
+    <div class="dash-grid" id="analyticsStats"></div>
+
+    <div class="home-row">
+      <div class="card">
+        <h3 class="card-title">คะแนนแบบทดสอบล่าสุด</h3>
+        <svg id="analyticsHistorySvg" viewBox="0 0 500 250" class="analytics-svg"></svg>
+      </div>
+      <div class="card">
+        <h3 class="card-title">หัวข้อที่ควรฝึกเพิ่ม</h3>
+        <div id="weakTopicsList" class="weak-topics-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn btn-sm btn-reset" id="clearDataBtn">🗑️ ล้างข้อมูลทั้งหมด</button>
+    </div>
+  </section>
+
+  <!-- ================= TEACHER MODE VIEW ================= -->
+  <section class="view" id="view-teacher">
+    <h2 class="view-title">🧑‍🏫 โหมดครู</h2>
+    <p class="view-desc">ภาพรวมผลการเรียนของนักเรียน (จากข้อมูลในเครื่องนี้) ส่งออกเป็น JSON หรือพิมพ์รายงานได้</p>
+
+    <div class="dash-grid" id="teacherStats"></div>
+
+    <div class="card">
+      <h3 class="card-title">รายละเอียดผลการทดสอบ</h3>
+      <div class="table-wrap">
+        <table class="data-table" id="teacherTable">
+          <thead><tr><th>วันที่</th><th>หัวข้อ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card teacher-actions">
+      <button class="btn btn-primary btn-sm" id="exportJsonBtn">📤 Export เป็น JSON</button>
+      <button class="btn btn-sm" id="printReportBtn">🖨️ พิมพ์รายงาน</button>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT / DEPLOY VIEW ================= -->
+  <section class="view" id="view-about">
+    <h2 class="view-title">ℹ️ วิธีใช้งานและการ Deploy บน GitHub Pages</h2>
+    <div class="card about-card">
+      <h3 class="card-title">เกี่ยวกับแอปนี้</h3>
+      <p>Atomic Structure &amp; Periodic Table Explorer เป็นเว็บแอปเรียนเคมีแบบ Single Page Application ที่ทำงานได้ทั้งหมดในเบราว์เซอร์ ไม่ต้องมี Backend หรือฐานข้อมูลใด ๆ ข้อมูลความก้าวหน้าทั้งหมดเก็บไว้ใน Local Storage ของเบราว์เซอร์คุณเท่านั้น</p>
+    </div>
+
+    <div class="card about-card">
+      <h3 class="card-title">🚀 วิธี Deploy บน GitHub Pages (ทำตาม 5 ขั้นตอน)</h3>
+      <ol class="deploy-steps">
+        <li>
+          <strong>สร้าง Repository ใหม่บน GitHub</strong>
+          <p>ไปที่ <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> ตั้งชื่อ เช่น <code>atomic-explorer</code> เลือก Public แล้วกด Create repository</p>
+        </li>
+        <li>
+          <strong>อัปโหลดไฟล์ทั้งหมด</strong>
+          <p>อัปโหลดไฟล์เหล่านี้ขึ้น repo: <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>periodicTableData.json</code>, <code>manifest.json</code>, <code>README.md</code> (ลากไฟล์วางในหน้า "Add file → Upload files" บนเว็บ GitHub ได้เลย หรือใช้คำสั่ง Git ด้านล่าง)</p>
+          <pre class="code-block">git init
+git add .
+git commit -m "Initial commit: Atomic Explorer"
+git branch -M main
+git remote add origin https://github.com/USERNAME/atomic-explorer.git
+git push -u origin main</pre>
+        </li>
+        <li>
+          <strong>เปิดใช้งาน GitHub Pages</strong>
+          <p>ไปที่แท็บ <strong>Settings → Pages</strong> ของ repo เลือก Source เป็น <strong>Deploy from a branch</strong> เลือก branch <code>main</code> และโฟลเดอร์ <code>/ (root)</code> แล้วกด Save</p>
+        </li>
+        <li>
+          <strong>รอ 1–2 นาที แล้วเข้าใช้งาน</strong>
+          <p>เว็บไซต์จะออนไลน์ที่ <code>https://USERNAME.github.io/atomic-explorer/</code></p>
+        </li>
+        <li>
+          <strong>(ไม่บังคับ) ติดตั้งเป็นแอป PWA</strong>
+          <p>เปิดเว็บไซต์บนมือถือ แล้วเลือก "เพิ่มไปยังหน้าจอหลัก" (Add to Home Screen) เพื่อใช้งานคล้ายแอปจริง</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="card about-card">
+      <h3 class="card-title">📂 โครงสร้างไฟล์โปรเจกต์</h3>
+      <pre class="code-block">atomic-explorer/
+├── index.html              (โครงหน้าเว็บทั้งหมด)
+├── style.css                (สไตล์ Glassmorphism + Responsive)
+├── app.js                    (ตรรกะแอปทั้งหมด ES6+)
+├── periodicTableData.json    (ข้อมูลธาตุ 75 ธาตุ)
+├── manifest.json              (PWA manifest)
+└── README.md                   (คู่มือฉบับเต็ม)</pre>
+    </div>
+
+    <div class="card about-card">
+      <h3 class="card-title">⌨️ เทคโนโลยีที่ใช้</h3>
+      <p>HTML5, CSS3 (Glassmorphism + Custom Properties), Vanilla JavaScript ES6+ (ไม่มี Framework/Library ภายนอก) — รันได้ 100% แบบ Static ไม่ต้องใช้ Node.js หรือ Build Tool ใด ๆ</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============== ELEMENT DETAIL MODAL ============== -->
+<div class="modal-overlay" id="elementModal">
+  <div class="modal-box" id="elementModalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="elementModalContent"></div>
+  </div>
+</div>
+
+<!-- ============== TOAST / ACHIEVEMENT POPUP ============== -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
